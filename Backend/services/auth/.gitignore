@@ -1,0 +1,11 @@
+node_modules
+# Keep environment variables and secrets out of version control
+.env
+serviceAccountKey.json
+certs/
+*.pem
+
+.agents/
+.claude/
+.windsurf/
+skills-lock.json

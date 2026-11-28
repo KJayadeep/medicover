@@ -1,0 +1,23 @@
+import mongoose from "mongoose";
+
+const messageSchema = new mongoose.Schema(
+  {
+    conversationID: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Conversation",
+    },
+    role: {
+      type: String,
+      enum: ["doctor", "patient"],
+      required: true,
+    },
+    content: {
+      type: String,
+    },
+  },
+  { timestamps: true },
+);
+
+const Message = mongoose.model("Message", messageSchema);
+
+export default Message;
