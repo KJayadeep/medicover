@@ -159,6 +159,7 @@ export const medicalChatAgent = async (state) => {
           : undefined;
 
       return {
+        ...state,
         extractedContext,
         hasEnoughInfo,
         followUpQuestion,
@@ -168,6 +169,7 @@ export const medicalChatAgent = async (state) => {
 
     // If parsing failed but content returned, use content as context
     return {
+      ...state,
       extractedContext: rawContent || patientInput,
       hasEnoughInfo: patientInput.length > 25,
       agent: "medicalChatAgent",

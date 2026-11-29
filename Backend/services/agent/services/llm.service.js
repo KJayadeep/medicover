@@ -3,7 +3,7 @@ import { ChatGroq } from "@langchain/groq";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 export const groqLLM = new ChatGroq({
-  model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+  model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
   temperature: 0.2,
 });
 
@@ -12,12 +12,20 @@ export const googleLLM = new ChatGoogleGenerativeAI({
   temperature: 0.2,
 });
 
-export const getModel = (agent = "default") => {
-  if (process.env.GROQ_API_KEY) {
+export const groqLLM2 = new ChatGroq({
+  model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+  temperature: 0.2,
+});
+
+export const getModel = (agent) => {
+  if (agent === "image") {
+    return groqLLM2;
+  }
+  if (agent === "chat") {
     return groqLLM;
   }
-  if (process.env.GOOGLE_API_KEY) {
-    return googleLLM;
+  if (agent === "default") {
+    return groqLLM;
   }
   return groqLLM;
 };

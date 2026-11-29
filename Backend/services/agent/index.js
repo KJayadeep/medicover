@@ -8,7 +8,12 @@ dotenv.config();
 connectDB();
 
 const app = cpeak();
-app.beforeEach(cors());
+app.beforeEach(
+  cors({
+    origin: process.env.FRONTEND_URL || "*",
+    credentials: true,
+  }),
+);
 app.beforeEach(parseJSON());
 app.beforeEach(cookieParser());
 

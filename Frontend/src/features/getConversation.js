@@ -1,6 +1,6 @@
 import api from "../utils/axios.js";
 
-export const createConversation = async () => {
+export const getConversation = async () => {
   try {
     const { data } = await api.get("/chat/get-conversations");
     return data;

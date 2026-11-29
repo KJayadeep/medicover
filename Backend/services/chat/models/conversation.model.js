@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const conversationSchema = new mongoose.Schema(
   {
-    tite: {
+    title: {
       type: String,
       default: "New Chat",
     },

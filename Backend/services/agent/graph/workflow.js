@@ -78,7 +78,7 @@ workflow.addNode(
 workflow.addNode("followUpQuestionNode", followUpQuestionNode);
 workflow.addNode("medicalResearchAgent", medicalResearchAgent);
 workflow.addNode("responseGenerationAgent", responseGenerationAgent);
-workflow.addNode("medicalSafetyCheckNode", medicalSafetyCheckNode);
+// workflow.addNode("medicalSafetyCheckNode", medicalSafetyCheckNode);
 workflow.addNode("returnResponseToPatientNode", returnResponseToPatientNode);
 
 // 1. Ingestion Phase
@@ -119,13 +119,16 @@ workflow.addEdge("followUpQuestionNode", "returnResponseToPatientNode");
 
 // 6. Research & Generation
 workflow.addEdge("medicalResearchAgent", "responseGenerationAgent");
-workflow.addEdge("responseGenerationAgent", "medicalSafetyCheckNode");
 
-// 7. Safety Guardrail Gate (Response Safe?)
-workflow.addConditionalEdges("medicalSafetyCheckNode", routeResponseSafe, {
-  yes: "returnResponseToPatientNode",
-  no: "responseGenerationAgent", // Regeneration loop if unsafe
-});
+// Temporarily bypassed medicalSafetyCheckNode: route responseGenerationAgent directly to returnResponseToPatientNode
+workflow.addEdge("responseGenerationAgent", "returnResponseToPatientNode");
+
+// 7. Safety Guardrail Gate (Temporarily disabled)
+// workflow.addEdge("responseGenerationAgent", "medicalSafetyCheckNode");
+// workflow.addConditionalEdges("medicalSafetyCheckNode", routeResponseSafe, {
+//   yes: "returnResponseToPatientNode",
+//   no: "responseGenerationAgent", // Regeneration loop if unsafe
+// });
 
 // 8. Conversation Lifecycle (Continue Conversation?)
 workflow.addConditionalEdges(

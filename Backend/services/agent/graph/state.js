@@ -1,5 +1,7 @@
 import { Annotation } from "@langchain/langgraph";
 
+const replace = (curr, update) => (update !== undefined ? update : curr);
+
 export const agentState = Annotation.Root({
   prompt: Annotation(),
   agent: Annotation(),

@@ -1,25 +1,30 @@
 /**
  * Orchestrator Agent
  *
- * Based on agentState (state.js):
- * - state.prompt: Patient message/query
- * - state.files: Incoming file(s) uploaded by the user
- * - state.agent: Assigned agent for downstream processing
- * - state.conversationId: Conversation ID
- * - state.aiResponse: Generated response
+ * Aligned with agentState channels in state.js:
+ * - Reads: state.prompt, state.files (or state.file), state.inputType
+ * - Updates: state.inputType, state.agent, state.files
+ *
+ * Evaluates incoming patient input, determines the required modality,
+ * and assigns the appropriate downstream processing node.
  */
 
 /**
  * Determines file modality based on MIME type or filename extension.
  *
- * @param {Object|string} file - File object (e.g. from Multer) or file path
+ * @param {Object|string} file - File object (from Multer) or file path
  * @returns {"image" | "pdf" | "video" | null}
  */
 const getFileModality = (file) => {
   if (!file) return null;
 
   // 1. Check MIME type
-  const mime = (file.mimetype || file.type || file.mimeType || "").toLowerCase();
+  const mime = (
+    file.mimetype ||
+    file.type ||
+    file.mimeType ||
+    ""
+  ).toLowerCase();
   if (mime) {
     if (mime.includes("image")) return "image";
     if (mime.includes("pdf")) return "pdf";
@@ -49,10 +54,10 @@ const getFileModality = (file) => {
 };
 
 /**
- * Normalizes state.files into an array of file objects.
+ * Normalizes input files from state into an array of file objects.
  *
- * @param {any} rawFiles - state.files (array, single object, or undefined)
- * @returns {Array} Array of file objects
+ * @param {any} rawFiles - state.files or state.file
+ * @returns {Array} Normalized array of file objects
  */
 const normalizeFiles = (rawFiles) => {
   if (!rawFiles) return [];
@@ -63,17 +68,16 @@ const normalizeFiles = (rawFiles) => {
 /**
  * Orchestrator Agent
  *
- * Inspects state.files and state.prompt to determine required processing
- * and assign the target agent.
+ * Determines the input modality and routes to the appropriate downstream agent.
  *
- * @param {Object} state - Current agentState from state.js
- * @returns {Promise<Object>} State updates with assigned agent, inputType, and normalized files
+ * @param {Object} state - State matching agentState in state.js
+ * @returns {Promise<Object>} State updates: { inputType, agent, files }
  */
 export const orchestratorAgent = async (state) => {
-  // Normalize files from state.files (also check state.file if passed from controller)
+  // Extract and normalize files from state.files (with fallback to state.file)
   const files = normalizeFiles(state.files || state.file);
 
-  let detectedType = "text";
+  let detectedType = state.inputType || "text";
   let targetAgent = "medicalChatAgent";
 
   if (files.length > 1) {
@@ -94,8 +98,29 @@ export const orchestratorAgent = async (state) => {
       detectedType = "text";
       targetAgent = "medicalChatAgent";
     }
+  } else if (state.inputType && state.inputType !== "text") {
+    // If inputType was explicitly preset by caller
+    detectedType = state.inputType.toLowerCase();
+    switch (detectedType) {
+      case "image":
+        targetAgent = "imageAnalysisNode";
+        break;
+      case "pdf":
+        targetAgent = "pdfAnalysisNode";
+        break;
+      case "video":
+        targetAgent = "videoAnalysisNode";
+        break;
+      case "multiple":
+        targetAgent = "parallelProcessingNode";
+        break;
+      case "text":
+      default:
+        targetAgent = "medicalChatAgent";
+        break;
+    }
   } else {
-    // No files attached: check if prompt contains media URL references
+    // Pure text query, but inspect prompt for media URL references
     const promptText = (state.prompt || "").toLowerCase();
     if (/\.(jpg|jpeg|png|webp|heic)(\?|$)/i.test(promptText)) {
       detectedType = "image";
@@ -113,8 +138,9 @@ export const orchestratorAgent = async (state) => {
   }
 
   return {
-    agent: targetAgent,
+    ...state,
     inputType: detectedType,
+    agent: targetAgent,
     files: files,
   };
 };

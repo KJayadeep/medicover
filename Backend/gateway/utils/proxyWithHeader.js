@@ -4,7 +4,7 @@ export const proxyWithHeader = (serviceUrl) => {
   return proxy(serviceUrl, {
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
       if (srcReq.user) {
-        proxyReqOpts.headers["X-User-Id"] = srcReq.user.userID;
+        proxyReqOpts.headers["x-user-id"] = srcReq.user.userID;
       }
       return proxyReqOpts;
     },

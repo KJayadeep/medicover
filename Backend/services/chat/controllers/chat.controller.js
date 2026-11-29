@@ -3,7 +3,7 @@ import Message from "../models/message.model.js";
 
 export const createConversation = async (req, res) => {
   try {
-    const userId = req.headers.userId;
+    const userId = req.headers["x-user-id"];
     const conversation = await Conversation.create({
       userId: userId,
     });
@@ -15,7 +15,7 @@ export const createConversation = async (req, res) => {
 
 export const getConversation = async (req, res) => {
   try {
-    const userId = req.headers.userId;
+    const userId = req.headers["x-user-id"];
     const conversation = await Conversation.find({
       userId: userId,
     }).sort({ updatedAt: -1 });

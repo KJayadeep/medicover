@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 import { createConversation } from "../features/createConversation.js";
-import { createConversation as getConversation } from "../features/getConversation.js";
+import { getConversation } from "../features/getConversation.js";
 import { logout } from "../features/logout.js";
 
 import {
@@ -38,13 +38,12 @@ const SideBar = ({
 }) => {
   const dispatch = useDispatch();
 
-  const { conversations, selectedConversation, selectedConverstaion } =
-    useSelector((state) => state.conversation || {});
+  const { conversations, selectedConversation } = useSelector(
+    (state) => state.conversation || {}
+  );
 
   const reduxUserData = useSelector((state) => state.user?.userData);
   const currentUser = userData || reduxUserData;
-
-  const activeConversation = selectedConversation || selectedConverstaion;
 
   // Navigation items
   const navItems = [
@@ -243,7 +242,7 @@ const SideBar = ({
               conversations.map((conversation, index) => {
                 const convId = conversation._id || conversation.id;
                 const activeId =
-                  activeConversation?._id || activeConversation?.id;
+                  selectedConversation?._id || selectedConversation?.id;
                 const isActive = activeId && convId && activeId === convId;
 
                 return (
@@ -260,7 +259,7 @@ const SideBar = ({
                     <MessageCircle size={17} className="shrink-0" />
 
                     <span className="truncate">
-                      {conversation.title || "New Conversation"}
+                      {conversation.title || "New Consultation"}
                     </span>
                   </button>
                 );

@@ -31,7 +31,8 @@ Keep your evaluation clinically precise, empathetic, objective, and well-organiz
  * @returns {Promise<Object>} Updated state with imageAnalysis and extractedContext
  */
 export const imageAnalysisNode = async (state) => {
-  const file = state.file || (Array.isArray(state.files) && state.files[0]) || null;
+  const file =
+    state.file || (Array.isArray(state.files) && state.files[0]) || null;
 
   if (!file || !file.path) {
     return {
